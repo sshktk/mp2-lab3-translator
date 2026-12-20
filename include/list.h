@@ -31,17 +31,16 @@ public:
 
 	~TList() {
 		clear();
-	}
+	 }
 
 	TList(TList&& l) noexcept : head(nullptr), tail(nullptr), sz(0) {
 		swap(*this, l);
 	}
 
 	TList& operator=(TList&& l) noexcept {
-		if (this != &l) {
-			clear();
-			swap(*this, l);
-		}
+		if (this == &l) return *this;
+		clear();
+		swap(*this, l);
 		return *this;
 	}
 
