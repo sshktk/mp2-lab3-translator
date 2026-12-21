@@ -68,7 +68,8 @@ public:
 
 	void Put(const T& val) {
 		if (isFull()) throw std::invalid_argument("stack is full");
-		pMem[++Hi] = val;
+		Hi = GetNextIndex(Hi);
+		pMem[Hi] = val;
 		++DataCount;
 	}
 
@@ -111,5 +112,82 @@ public:
 		std::swap(lhs.MemSize, rhs.MemSize);
 		std::swap(lhs.DataCount, rhs.DataCount);
 		std::swap(lhs.Hi, rhs.Hi);
+	}
+};
+
+template <typename T>
+class TQueue : public TStack<T> {
+protected:
+	int Li;
+	int GetNextIndex(int index) override {
+		return (index + 1) % this->MemSize;
+	}
+public:
+	TQueue(int sz = MaxMemSize) : TStack<T>(sz), Li(0) {}
+
+	TQueue(const TQueue& q) : TStack<T>(q), Li(q.Li) {}
+
+	TQueue& operator=(const TQueue& q) {
+		if (this == &q) return *this;
+		TQueue tmp(q);
+		swap(*this, tmp);
+		return *this;
+	}
+
+	TQueue(TQueue&& q) noexcept : TStack<T>(std::move(q)), Li(q.Li) {
+		q.Li = 0;
+	}
+
+	TQueue& operator=(TQueue&& q) noexcept {
+		if (this == &q) return *this;
+		TStack<T>::operator=(std::move(q));
+		Li = q.Li;
+		q.Li = 0;
+		return *this;
+	}
+
+	T Get() override {
+		if (this->isEmpty()) throw std::invalid_argument("queue is empty");
+		T val = this->pMem[Li];
+		Li = GetNextIndex(Li);
+		--this->DataCount;
+		return val;
+	}
+
+	T& top() {
+		if (this->isEmpty()) throw std::invalid_argument("queue is empty");
+		return this->pMem[Li];
+	}
+
+	const T& top() const {
+		if (this->isEmpty()) throw std::invalid_argument("queue is empty");
+		return this->pMem[Li];
+	}
+
+	void clear() {
+		TStack<T>::clear();
+		Li = 0;
+	}
+
+	bool operator==(const TQueue& q) const noexcept {
+		if (this->DataCount != q.DataCount) return false;
+		int ind1 = Li;
+		int ind2 = q.Li;
+		for (size_t i = 0; i < this->DataCount; ++i) {
+			if (this->pMem[ind1] != q.pMem[ind2]) return false;
+			ind1 = (ind1 + 1) % this->MemSize;
+			ind2 = (ind2 + 1) % q.MemSize;
+		}
+		return true;
+	}
+
+	bool operator!=(const TQueue& q) const noexcept {
+		return !(*this == q);
+	}
+
+	friend void swap(TQueue& lhs, TQueue& rhs) noexcept 
+	{
+		swap(static_cast<TStack<T>&>lhs, static_cast<TStack<T>&>rhs);
+		std::swap(lhs.Li, rhs.Li);
 	}
 };
