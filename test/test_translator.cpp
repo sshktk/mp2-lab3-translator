@@ -128,5 +128,5 @@ TEST(TTranslator, insignificant_zeros)
 {
 	TTranslator f("00007 + 00.00 * 5");
 
-	EXPECT_EQ(7.0, f.formulaCalculator());
+	ASSERT_ANY_THROW(f.formulaCalculator());
 }

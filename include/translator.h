@@ -26,6 +26,7 @@ class TTranslator {
 	enum class dotCheck {
 		START,
 		INT,
+		ZERO,
 		DOT,
 		FRAC
 	};
@@ -158,19 +159,25 @@ public:
 				curr = type::NUM;
 				dotCheck state = dotCheck::START;
 				while (isNum(formula[i])) {
-					if (std::isdigit(formula[i])) {
+					if (formula[i] == '0' && state == dotCheck::START) {
+						state = dotCheck::ZERO;
+					}
+					else if (std::isdigit(formula[i])) {
 						if (state == dotCheck::START || state == dotCheck::INT)
 							state = dotCheck::INT;
-						else state = dotCheck::FRAC;
+						else if (state == dotCheck::DOT || state == dotCheck::FRAC)
+							state = dotCheck::FRAC;
+						else return false;
 					}
 					else if (formula[i] == '.') {
-						if (state == dotCheck::INT) state = dotCheck::DOT;
+						if (state == dotCheck::INT || state == dotCheck::ZERO) 
+							state = dotCheck::DOT;
 						else return false;
 					}
 					++i;
 				}
 				--i;
-				if (state != dotCheck::INT && state != dotCheck::FRAC) return false;
+				if (state != dotCheck::ZERO && state != dotCheck::INT && state != dotCheck::FRAC) return false;
 			}
 			else if (isOperator(c)) curr = type::OP;
 			else if (c == '(') curr = type::OPEN;
