@@ -111,3 +111,17 @@ public:
 		std::swap(lhs.sz, rhs.sz);
 	}
 };
+
+//Задача 15: Проверить список на наличие цикла
+template <typename T>
+bool hasCycle(Node<T>* head) {
+	Node<T>* slow = head;
+	Node<T>* fast = head;
+
+	while (fast != nullptr && fast->next != nullptr) {
+		slow = slow->next;
+		fast = fast->next->next;
+		if (slow == fast) return true;
+	}
+	return false;
+}
