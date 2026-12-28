@@ -16,6 +16,19 @@ protected:
 	virtual int GetNextIndex(int index) {
 		return ++index;
 	};
+	
+	virtual void repack() {
+		if (MemSize >= MAX_STACK_SIZE) throw std::out_of_range("max size stack");
+		int size = 0;
+		if (MemSize > MAX_STACK_SIZE / 2) size = MAX_STACK_SIZE;
+		else size = MemSize * 2;
+
+		T* Mem = new T[size];
+		for (size_t i = 0; i < DataCount; ++i) Mem[i] = pMem[i];
+		delete[] pMem;
+		pMem = Mem;
+		MemSize = size;
+	}
 public:
 	TStack(int sz = MaxMemSize) {
 		if (sz <= 0 || sz > MAX_STACK_SIZE) throw std::out_of_range("invalid stack size");
@@ -67,7 +80,7 @@ public:
 	int getMemSize() const { return MemSize; }
 
 	void Put(const T& val) {
-		if (isFull()) throw std::invalid_argument("stack is full");
+		if (isFull()) repack();
 		Hi = GetNextIndex(Hi);
 		pMem[Hi] = val;
 		++DataCount;
@@ -122,10 +135,31 @@ protected:
 	int GetNextIndex(int index) override {
 		return (index + 1) % this->MemSize;
 	}
+	void repack() override {
+		if (this->MemSize >= MAX_STACK_SIZE) throw std::out_of_range("max queue stack");
+		int size = 0;
+		if (this->MemSize > MAX_STACK_SIZE / 2) size = MAX_STACK_SIZE;
+		else size = this->MemSize * 2;
+
+		T* Mem = new T[size];
+		int tmp = Li;
+		for (size_t i = 0; i < this->DataCount; ++i) {
+			Mem[i] = this->pMem[tmp];
+			tmp = (tmp + 1) % this->MemSize;
+
+		}
+		delete[] this->pMem;
+		this->pMem = Mem;
+		this->MemSize = size;
+		Li = 0;
+		this->Hi = this->DataCount - 1;
+	}
 public:
 	TQueue(int sz = MaxMemSize) : TStack<T>(sz), Li(0) {}
 
-	TQueue(const TQueue& q) : TStack<T>(q), Li(q.Li) {}
+	TQueue(const TQueue& q) : TStack<T>(q), Li(q.Li) {
+		for (int i = this->DataCount; i < this->MemSize; ++i) this->pMem[i] = q.pMem[i];
+	}
 
 	TQueue& operator=(const TQueue& q) {
 		if (this == &q) return *this;
@@ -187,7 +221,7 @@ public:
 
 	friend void swap(TQueue& lhs, TQueue& rhs) noexcept 
 	{
-		swap(static_cast<TStack<T>&>lhs, static_cast<TStack<T>&>rhs);
+		swap(static_cast<TStack<T>&>(lhs), static_cast<TStack<T>&>(rhs));
 		std::swap(lhs.Li, rhs.Li);
 	}
 };

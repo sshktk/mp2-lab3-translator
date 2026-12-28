@@ -67,15 +67,6 @@ TEST(TStack, can_put_and_get_element)
 	EXPECT_EQ(0, check);
 }
 
-TEST(TStack, throws_when_put_in_full_stack)
-{
-	const int sz = 200;
-	TStack<int> s(sz);
-	for (int i = 0; i < sz; ++i) s.Put(i + 1);
-
-	ASSERT_ANY_THROW(s.Put(32));
-}
-
 TEST(TStack, throws_when_get_or_top_from_empty_stack)
 {
 	TStack<int> s(10);
@@ -89,8 +80,7 @@ TEST(TQueue, can_create)
 {
 	const int sz = 10;
 	TQueue<int> q(sz);
-	for (int i = 0; i < sz; ++i)
-		q.Put(i + 1);
+	for (int i = 0; i < sz; ++i) q.Put(i + 1);
 
 	bool check = (!q.isFull() || q.top() != 1 || q.getSize() != sz);
 	for (int i = 0; i < sz; ++i)
@@ -116,15 +106,11 @@ TEST(TQueue, cycle_queue)
 	EXPECT_EQ(true, q.isFull() && q.Get() == 3 && q.Get() == 4 && q.Get() == 5 && q.isEmpty());
 }
 
-TEST(TQueue, throws_when_full_or_empty)
+TEST(TQueue, throws_when_empty)
 {
 	TQueue<int> q(2);
 	ASSERT_ANY_THROW(q.Get());
 	ASSERT_ANY_THROW(q.top());
-
-	q.Put(1);
-	q.Put(2);
-	ASSERT_ANY_THROW(q.Put(3));
 }
 
 TEST(TQueue, can_copy_and_move_queue)
@@ -139,4 +125,42 @@ TEST(TQueue, can_copy_and_move_queue)
 	q3 = std::move(q2);
 
 	EXPECT_EQ(true, q1 == q3 && q2.isEmpty());
+}
+
+TEST(TStack, repacks_when_stack_is_full)
+{
+	TStack<int> s(2);
+	for (int i = 1; i <= 5; ++i) s.Put(i * 10);
+
+	EXPECT_EQ(true, s.getSize() == 5 && s.getMemSize() == 8 && s.top() == 50);
+}
+
+TEST(TQueue, repack_correctly)
+{
+	TQueue<int> q(3);
+	q.Put(10);
+	q.Put(20);
+	q.Get();
+	q.Put(30);
+	q.Put(40);
+	q.Put(50);
+
+	EXPECT_EQ(true, q.getSize() == 4 && q.getMemSize() == 6 && q.Get() == 20 && q.Get() == 30 && q.Get() == 40 && q.Get() == 50);
+}
+
+TEST(TQueue, can_copy)
+{
+	TQueue<int> q1(4);
+	q1.Put(10);
+	q1.Put(20);
+	q1.Put(30);
+	q1.Put(40);
+
+	q1.Get();
+	q1.Get();
+	q1.Put(50);
+
+	TQueue<int> q2(q1);
+
+	EXPECT_EQ(true, q2.getSize() == 3 && q2.Get() == 30 && q2.Get() == 40 && q2.Get() == 50);
 }
