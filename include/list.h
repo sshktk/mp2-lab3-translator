@@ -33,6 +33,7 @@ public:
 	};
 	Iterator begin() noexcept { return Iterator(head); }
 	Iterator end() noexcept { return Iterator(); }
+
 	TList() : head(nullptr), tail(nullptr), sz(0) {}
 
 	TList(const TList& l) : head(nullptr), tail(nullptr), sz(0) {
