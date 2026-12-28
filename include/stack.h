@@ -225,3 +225,31 @@ public:
 		std::swap(lhs.Li, rhs.Li);
 	}
 };
+
+//Задача: Стек с поддержкой минимума
+template <typename T>
+class MinStack : public TStack<T> {
+	TStack<T> min;
+public:
+	MinStack(int sz = MaxMemSize) : TStack<T>(sz), min(sz) {}
+
+	void Put(const T& val) {
+		TStack<T>::Put(val);
+		if (min.isEmpty() || val <= min.top()) min.Put(val);
+	}
+
+	T Get() override {
+		T val = TStack<T>::Get();
+		if (val == min.top()) min.Get();
+		return val;
+	}
+
+	const T& getMin() const {
+		return min.top();
+	}
+
+	void clear() {
+		TStack<T>::clear();
+		min.clear();
+	}
+};

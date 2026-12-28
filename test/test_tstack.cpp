@@ -164,3 +164,50 @@ TEST(TQueue, can_copy)
 
 	EXPECT_EQ(true, q2.getSize() == 3 && q2.Get() == 30 && q2.Get() == 40 && q2.Get() == 50);
 }
+
+TEST(MinStack, can_get_minimum)
+{
+	MinStack<int> s;
+	s.Put(4);
+	s.Put(2);
+	s.Put(3);
+	s.Put(2);
+	s.Put(1);
+	
+	bool check = 0;
+	if (s.getMin() != 1) check = 1;
+	s.Get();
+	if (s.getMin() != 2) check = 1;
+	s.Get();
+	if (s.getMin() != 2) check = 1;
+	s.Get();
+	s.Get();
+	if (s.getMin() != 4) check = 1;
+
+	EXPECT_EQ(false, check);
+}
+
+TEST(MinStack, throws_when_getmin_empty)
+{
+	MinStack<int> s;
+	ASSERT_ANY_THROW(s.getMin());
+}
+
+TEST(MinStack, work_with_repack_and_clear)
+{
+	MinStack<int> s(2);
+	s.Put(67);
+	s.Put(9);
+	s.Put(15);
+
+	bool check = (s.getMin() == 9) ? 0 : 1;
+	s.clear();
+	if (!s.isEmpty()) check = 1;
+	ASSERT_ANY_THROW(s.getMin());
+	
+	s.Put(55);
+	s.Put(48);
+	if (s.getMin() != 48) check = 1;
+	
+	EXPECT_EQ(false, check);
+}
