@@ -156,3 +156,48 @@ TEST(TList, can_move_list_using_move_operator)
 	}
 	EXPECT_EQ(0, check);
 }
+
+TEST(TList, can_insert_and_erase_after) 
+{
+	TList<int> l;
+	l.pushBack(67);
+	l.pushBack(874);
+
+	l.insertAfter(l.getHead(), 54);
+	l.eraseAfter(l.getHead());
+
+	EXPECT_EQ(true, l.getSize() == 2 && l.top() == 67 && l.getHead()->next->data == 874);
+}
+
+TEST(TList, throws_insert_and_erase_after_invalid_prev)
+{
+	TList<int> l;
+	l.pushBack(67);
+
+	ASSERT_ANY_THROW(l.insertAfter(nullptr, 874));
+	ASSERT_ANY_THROW(l.eraseAfter(nullptr));
+	ASSERT_ANY_THROW(l.eraseAfter(l.getHead()));
+}
+
+TEST(TList, task15)
+{
+	TList<int> l;
+	l.pushBack(1);
+	l.pushBack(2);
+	EXPECT_EQ(false, hasCycle(l.getHead()));
+
+	Node<int>* n1 = new Node<int>(1);
+	Node<int>* n2 = new Node<int>(2);
+	Node<int>* n3 = new Node<int>(3);
+	n1->next = n2;
+	n2->next = n3;
+	n3->next = n2;
+
+	bool check = hasCycle(n1);
+	n3->next = nullptr;
+	delete n1;
+	delete n2;
+	delete n3;
+
+	EXPECT_EQ(true, check);
+}

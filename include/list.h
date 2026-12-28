@@ -16,6 +16,23 @@ class TList {
 	Node<T>* tail;
 	size_t sz;
 public:
+	class Iterator {
+		Node<T>* curr;
+	public:
+		Iterator(Node<T>* node = nullptr) : curr(node) {
+			T& operator*() { return curr->data; }
+			const T& operator*() const { return curr->data; }
+			Iterator& operator++() {
+				if (curr != nullptr) curr = curr->next;
+				return *this;
+			}
+			bool operator==(const Iterator& i) const noexcept { return curr == i.curr; }
+			bool operator!=(const Iterator& i) const noexcept { return curr != i.curr; }
+			Node<T>* getNode() const noexcept { return curr; }
+		}
+	};
+	Iterator begin() noexcept { return Iterator(head); }
+	Iterator end() noexcept { return Iterator(); }
 	TList() : head(nullptr), tail(nullptr), sz(0) {}
 
 	TList(const TList& l) : head(nullptr), tail(nullptr), sz(0) {
@@ -73,6 +90,23 @@ public:
 		delete temp;
 		sz -= 1;
 		if (head == nullptr) tail = nullptr;
+	}
+
+	void insertAfter(Node<T>* prev, const T& v) {
+		if (prev == nullptr) throw std::invalid_argument("prev is null");
+		prev->next = new Node<T>(v, prev->next);
+		if (prev == tail) tail = prev->next;
+		sz += 1;
+	}
+	
+	void eraseAfter(Node<T>* prev) {
+		if (prev == nullptr || prev->next == nullptr) 
+			throw std::invalid_argument("prev is null or nothing erase");
+		Node<T>* temp = prev->next;
+		prev->next = temp->next;
+		if (temp == tail) tail = prev;
+		delete temp;
+		sz -= 1;
 	}
 
 	T& top() {
